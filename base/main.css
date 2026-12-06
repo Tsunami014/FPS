@@ -246,10 +246,13 @@ details[open] > summary::before { content: "● "; }
 .obj_shopit::before { content: "⚱ "; }
 .obj_setting::before { content: "⚙ "; }
 
-details.regular > summary::before { content: "› "; }
-details[open].regular > summary::before { content: "ᵛ "; }
+details.regular > summary::before,
+.faq > summary::before
+{ content: "+ " !important; }
+details[open].regular > summary::before,
+.faq[open] > summary::before
+{ content: "- " !important; }
 
-.faq > summary::before { content: "? " !important; }
 .faq > summary {
     max-width: 100% !important;
     padding: 5px 8px;

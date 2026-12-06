@@ -372,7 +372,8 @@ function reloadScene() {
     mainStage.addEventListener('click', ()=>{
         deselect()
         focussing.elm = null
-        selectedByHash[(location.hash || "#home").substr(1)][1] = false
+        const key = (location.hash || "#home").slice(1);
+        if (selectedByHash[key]) selectedByHash[key][1] = false;
     })
 
     // Update the main page for the current page

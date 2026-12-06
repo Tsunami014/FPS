@@ -342,9 +342,12 @@ SCREENS = {
       new Objs.Page("TitlePage", [
         new Objs.Banner("Title", {
           text: "FPS",
-          text_size: 32,
-          width: 80,
+          text_size: 48,
+          width: 120,
           text_style: ["Italics", "Bold"],
+        }),
+        new Objs.Text("Subtitle", {
+          text: "An awesome hack club program!",
         }),
         new Objs.Banner("Banner", {
           text: "STATUS: Not running... yet",
@@ -357,7 +360,7 @@ SCREENS = {
           alt: "A cute kitten!",
         }),
         new Objs.Text("Help", {
-          text: "Press an object in the menu!",
+          text: "Press an object in the menu\nto navigate!",
         }),
       ], {
         x: -60, rot: 6, scale: 1.2,
@@ -365,61 +368,59 @@ SCREENS = {
         default: true,
       }),
       new Objs.Page("AboutPage", [
-        new Objs.Link("HackClubWebsite", {
-          text: "Link to the Hack Club website!",
-          url: "https://hackclub.com/",
-          x: -66, rot: -2,
-        }),
-        new Objs.Link("HackClubSlack", {
-          text: "Link to the Hack Club slack!\nFind this on the #fps channel!",
-          url: "https://hackclub.com/slack",
-          x: 84, rot: 2,
+        new Objs.Text("Title", {
+          text: "About this program",
+          text_style: ["Bold"],
+          text_size: 32,
         }),
         new Objs.Section("WhatIsThis", {
-          text: `This is a Hack Club YSWS where YOU create something cool for a game and WE give you games & merch!
+          text: `This is a Hack Club YSWS where YOU make game creation tools and WE give you games & merch!
 To participate, you must be 13-19 years old (inclusive) and be verified.`,
           max_width: 500,
+        }),
+        new Objs.FAQ("WhatDoYouMean", {
+          question: "What do you mean 'game creation tools'?",
+          answer: `Anything used in the makings of a game; e.g. a  for example something hard like terrain generation or a physics simulator,
+ or even something simple like a small program for creating music or art!`,
+          width: 600,
         }),
         new Objs.FAQ("IsThisReal", {
           question: "Is this for real?",
           answer: "Yup! Hack Club is a non-profit organisation and a community of 100k+ teenage makers, and we do these kinds of things all the time!",
           width: 600,
         }),
-        new Objs.FAQ("WhatsForAGame", {
-          question: "What do you mean 'for a game'?",
-          answer: `Anything used in the makings of a game, but not just a game itself.
- You can do many things, e.g. something hard like terrain generation or a physics simulator,
- or even something simple like a small program for creating music or art!`.replaceAll('\n',''),
-          width: 600,
-        }),
         new Objs.FAQ("DoIHaveToBeGood", {
           question: "Do I have to be good at programming?",
-          answer: `Only a bit; you are free to do whatever difficulty project you want to!
-You can also use existing libraries to handle complexity if you want.
-And if you want to try something harder or are struggling, feel free to ask on the Slack channel #fps for any help (or just on Slack in general, everyone's pretty nice), we'd love to help you!`,
+          answer: `Nope; you are free to do whatever difficulty project you want to!
+If you want help, feel free to ask on the Slack channel #fps for any help (or just on Slack in general, everyone's pretty nice), we'd love to help you!`,
           width: 600,
         }),
-        new Objs.Page("ExtraLinks", [
+        new Objs.Page("UsefulLinks", [
+          new Objs.Link("HackClubWebsite", {
+            text: "Link to the Hack Club website!",
+            url: "https://hackclub.com/",
+            x: -66, rot: -2,
+          }),
+          new Objs.Link("HackClubSlack", {
+            text: "Link to the Hack Club slack!\nFind this on the #fps channel!",
+            url: "https://hackclub.com/slack",
+            x: 84, rot: 2,
+          }),
           new Objs.Link("FufillmentBounty", {
-            text: "Fulfillment bounty form (if I'm too slow giving prizes)",
+            text: "Fulfillment bounty (if I'm too slow giving prizes)",
             url: "https://forms.hackclub.com/bounty",
-            y: -6, rot: -1,
+            y: 36, rot: -1,
           }),
-          new Objs.Link("TOS", {
-            text: "Terms of Service",
-            url: "https://hackclub.com/privacy-and-terms#hack-club-privacy-notice",
-            x: -18, rot: -4,
-          }),
-          new Objs.Link("PrivacyPolicy", {
-            text: "Privacy Policy",
-            url: "https://hackclub.com/privacy-and-terms#hack-club-standard-terms-and-conditions",
-            x: 32, rot: 2,
+          new Objs.Link("PrivacyTerms", {
+            text: "Privacy & terms",
+            url: "https://hackclub.com/privacy-and-terms",
+            x: 56, y: 44, rot: 2,
           }),
         ], {
           y: 16, rot: 2, scale: 0.7,
         }),
       ], {
-        x: -10, y: 35, rot: -3, scale: 0.9,
+        y: 35, rot: -3, scale: 0.9,
         open: true,
       }),
       new Objs.Page("HowToUseThis", [
@@ -428,11 +429,11 @@ And if you want to try something harder or are struggling, feel free to ask on t
           text_style: ["Bold"],
           text_size: 32,
         }),
-        new Objs.Section("NavigationTips", {
+        new Objs.Section("HowToUse", {
           text: `Click on an element in the scene list to select it, double click to inspect it (or if it's a tree branch, expand/contract it).
-Anything can be inspected by clicking on it and then going to the inspector tab.
+The currently open tab is yellow, click on blue tabs to go to it.
 Click on the page to deselect the current element.
-In the inspector tab there are more options that can be revealed by clicking on them (they have a > arrow on the left)`,
+Click on any bar with "+" to expand it or any bar with "-" to contract it.`,
           max_width: 500,
         }),
       ], {
@@ -440,13 +441,13 @@ In the inspector tab there are more options that can be revealed by clicking on 
         open: true,
       }),
       new Objs.Text("MadeWith<3", {
-        text: "Made with <3 by Tsunami014",
+        text: "Made with <3 and :3 by Tsunami014",
         y: -400, rot: 10,
         zoom: true,
       }),
     ], {
       open: true,
-      page_gap: 100,
+      page_gap: 200,
       page_direction: "Row"
     }),
   ]],
@@ -460,8 +461,8 @@ In the inspector tab there are more options that can be revealed by clicking on 
           text_style: ["Italics"],
         }),
         new Objs.Text("Text", {
-          text: "You seem to have gotten lost, as this page is not accessible for you.\n\
-Maybe try going home?",
+          text: `You seem to have gotten lost, as this page is not accessible for you.
+Maybe try going home?`,
           max_width: 200,
         }),
       ], {

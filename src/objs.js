@@ -332,7 +332,7 @@ Objs.Image = class extends Objs.Node2D {
                     bound: [0, null], step: 5 },
                 { labl: "Height", type: "num", ...connval("height"),
                     bound: [0, null], step: 5 },
-            ]}
+            ]},
         null, ...super.spec]
     }
     static cls = "img"

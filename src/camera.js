@@ -45,6 +45,14 @@ function getRotRect(elm) {
     }
 }
 
+const FOCUSABLE = 'a[href], button, summary, input, select, textarea'
+function updTabbable() {
+    const zoomon = focussing.zoomon
+    viewp.querySelectorAll(FOCUSABLE).forEach(el => {
+        if (!zoomon || zoomon.contains(el)) el.removeAttribute('tabindex')
+        else el.tabIndex = -1
+    })
+}
 var focussing = { elm: null, zoomon: null }
 function focusOn(elm, zoomon, instant=false) {
     focussing = { elm: elm, zoomon: zoomon }
@@ -54,6 +62,7 @@ const viewp = document.getElementById("viewp")
 const mainStage = document.getElementById("main")
 const msel = document.getElementById("mainSelect")
 function updFocus(instant=false) {
+    updTabbable()
     if (!focussing.zoomon) {
         msel.style.display = "none"
         return;
