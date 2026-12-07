@@ -88,6 +88,7 @@ function inspectElm(parent, data) {
             if (elm) {
                 elm.classList.add("item")
                 parent.appendChild(elm)
+                var inp;
                 switch (it.type) {
                     case "line":
                         inp = document.createElement("input")
@@ -133,7 +134,7 @@ function inspectElm(parent, data) {
                     case "opts":
                         inp = document.createElement("select")
                         it.choices.forEach(val=>{
-                            opt = document.createElement("option")
+                            const opt = document.createElement("option")
                             opt.value = val
                             opt.innerText = val
                             inp.appendChild(opt)
@@ -189,7 +190,7 @@ function selectItem(elm, it, isObj, instant=false) {
         updateLTabSel()
     } else {
         requestAnimationFrame(()=>{
-            focusOn(it.mainobj, isObj & !it.attrs.zoom? it.mainobj.parentElement : it.mainobj, instant)
+            focusOn(it.mainobj, isObj && !it.attrs.zoom? it.mainobj.parentElement : it.mainobj, instant)
         })
     }
 }
@@ -278,7 +279,7 @@ function restoreSelection(screenKey) {
         } else {
             const it = found.it
             requestAnimationFrame(()=>{
-                focusOn(null, found.isObj & !it.attrs.zoom? it.mainobj.parentElement : it.mainobj, true)
+                focusOn(null, found.isObj && !it.attrs.zoom? it.mainobj.parentElement : it.mainobj, true)
             })
         }
         return true
@@ -307,7 +308,7 @@ function updateTopSel(hash) {
     const sel = document.querySelector('a.sel')
     if (sel) sel.classList.remove("sel")
     // Set active title
-    const newsel = document.getElementById("top").querySelector(`a[href="${hash}"]`)
+    const newsel = document.getElementById("top").querySelector(`a[href="${CSS.escape(hash)}"]`)
     if (newsel) newsel.classList.add("sel")
 
     // Instantly go to the scene
@@ -379,11 +380,10 @@ function reloadScene() {
     // Update the main page for the current page
     updateTopSel(location.hash)
 }
-// When page navigation occurs
-navigation.addEventListener('navigate', ()=>{
-    const url = new URL(event.destination.url)
+window.addEventListener('hashchange', e => {
+    const url = new URL(e.newURL)
     if (location.origin !== url.origin || url.pathname == "/api/login") return;
     updateTopSel(url.hash)
 })
 // Update on resize
-window.addEventListener('resize', updFocus)
+window.addEventListener('resize', () => updFocus())

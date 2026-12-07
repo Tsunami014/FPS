@@ -12,6 +12,18 @@ function connectValue(obj, name, onchngname) {
     }
 }
 
+function mkImage() {
+    const elm = document.createElement("img")
+    function afterconn() {
+        setTimeout(updFocus, 100)
+    }
+    if (elm.complete) {
+        afterconn()
+    }
+    elm.addEventListener('load', afterconn)
+    return elm
+}
+
 const Objs = {}
 
 {const lut = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, '0'));
@@ -206,7 +218,12 @@ Objs.Link = class extends Objs.Text {
     }
     _style(elm) {
         super._style(elm)
-        elm.href = this.attrs.url
+        if (this.attrs.url && (
+            this.attrs.url.startsWith("http:") ||
+            this.attrs.url.startsWith("https:") ||
+            this.attrs.url.startsWith("mailto:"))) {
+            elm.href = this.attrs.url
+        } else elem.href = null
     }
     get spec() {
         const connval = (nam)=>connectValue(this, nam)
@@ -298,14 +315,7 @@ Objs.Image = class extends Objs.Node2D {
         height: 0,
     }}
     _makeObject() {
-        const elm = document.createElement("img")
-        function afterconn() {
-            setTimeout(updFocus, 100)
-        }
-        if (elm.complete) {
-            afterconn()
-        }
-        elm.addEventListener('load', afterconn)
+        const elm = mkImage()
         this._style(elm)
         return elm
     }
@@ -558,9 +568,9 @@ Objs.HiddenButton = class extends Objs.Blank {
         return [
             { labl: "Danger Button", bubble: true },
             { labl: this.attrs.label, type: "btn", conn: this.attrs.btn_onpress },
-        null, ...super.spec]
+        ]
     }
-    static cls = "btn"
+    static cls = "dangerbtn"
 }
 
 Objs.Shop = class extends Objs.Node2D {
@@ -574,14 +584,7 @@ Objs.Shop = class extends Objs.Node2D {
         const elm = document.createElement("article")
         elm.className = "shopit"
 
-        const img = document.createElement("img")
-        function afterconn() {
-            setTimeout(updFocus, 100)
-        }
-        if (img.complete) {
-            afterconn()
-        }
-        img.addEventListener('load', afterconn)
+        const img = mkImage()
         elm.appendChild(img)
 
         elm.appendChild(document.createElement("h2"))

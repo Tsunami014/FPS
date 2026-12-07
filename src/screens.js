@@ -35,7 +35,7 @@ if (localStorage.getItem('adminKey') !== null) {
   }
 }
 
-var all_hkt_projs;
+var all_hkt_projs; // -1: loading, -2: error
 const hktProjObjs = new Map() // project id -> hackatime project list object
 function loadHktProjs(p, id) {
 return ()=>{
@@ -77,198 +77,109 @@ return ()=>{
   return pobj
 }}
 
-function loadProjs() {
-  if (!loadProjs.inf) {
-    loadProjs.inf = new Objs.Loading("projects")
-    ;(async () => {
-      try {
-        const response = await fetch(
-          "/api/projects",
-          { headers: { Authorization: `Bearer ${getTok()}` } }
-        )
 
-        const projs = (await response.json()).projects
-        var projlist;
-        if (projs && projs.length > 0) {
-          projlist = projs.map(p=>{
-            const pid = `proj.${p.id}`
-            var page = new Objs.Page(p.title, [
-              new Objs.Page("DetailsPage", [
-                new Objs.Text("Title", {
-                  text: p.title,
-                  text_onchange: (v)=>{
-                    page.name = v
-                    const found = sceneMap.get(pid)
-                    if (found) found.elm.innerText = v
-                  }
-                }, pid+'.t'),
-                new Objs.Link("GitURL", {
-                  url: p.git_url || "https://...",
-                  text: "Git URL"
-                }, pid+'.g'),
-                loadHktProjs(p, pid+'.hktprojs'),
-              ], {
-                open: true,
-              }, pid+'.dp'),
-              new Objs.HiddenButton("DeleteProject", {
-                label: `Delete Project '${p.title}'`,
-                btn_onpress: async ()=>{
-                  if (!confirm(`Are you sure you want to delete your project '${p.title}'?`)) {
-                    return;
-                  }
-                  try {
-                    const response2 = await fetch("/api/projects?id="+p.id, {
-                      method: 'DELETE',
-                      headers: { Authorization: `Bearer ${getTok()}` }
-                    })
-                    if (response2.status === 204) {
-                      loadProjs.inf = null // Re-fetch projects
-                    } else {
-                      console.error(`HTTP error when deleting project ${p.id}: ${response2.status}`)
-                      loadProjs.inf = new Objs.Error("deleting the project")
-                    }
-                    reloadScene()
-                  } catch (error) {
-                    console.error(`Failed to delete project ${p.id}:`, error)
-                    loadProjs.inf = new Objs.Error("deleting the project")
-                    reloadScene()
-                  }
+function makeLoader(what, fetchFn, build) {
+  const loading = new Objs.Loading(what)
+  let state = null
+  let gen = 0 // If an older response comes after a new response it will be dropped
+
+  function loader() {
+    if (!state) {
+      state = loading
+      const mine = ++gen
+      fetchFn()
+        .then(data => mine === gen && (state = build(data)))
+        .catch(e => {
+          if (mine !== gen) return
+          console.error(`Failed ${what}:`, e)
+          state = new Objs.Error(`loading ${what}`)
+        })
+        .finally(() => { if (mine === gen) reloadScene() })
+    }
+    return state
+  }
+  loader.reset = () => { state = null; gen++ }
+  return loader
+}
+
+const loadProjs = makeLoader("projects",
+  () => api("/api/projects").then(r => r.json()).then(j => j.projects),
+  projs => {
+    const projlist = projs?.length
+      ? projs.map(p => {
+          const pid = `proj.${p.id}`
+          const page = new Objs.Page(p.title, [
+            new Objs.Page("Details", [
+              new Objs.Text("Title", {
+                text: p.title,
+                text_onchange: v => {
+                  page.name = v
+                  const found = sceneMap.get(pid)
+                  if (found) found.elm.innerText = v
                 },
-              }, pid+'.d')
-            ], {}, pid)
-            return page
-          })
-        } else {
-          projlist = [new Objs.Text("NothingYet", {
-            text: "Nothing here yet!",
-          }, "proj.no")]
-        }
+              }, pid + ".t"),
+              new Objs.Link("GitURL", { url: p.git_url || "https://...", text: "Git URL" }, pid + ".g"),
+              loadHktProjs(p, pid + ".hktprojs"),
+            ], { open: true }, pid + ".dp"),
+            new Objs.HiddenButton("DeleteProject", {
+              label: `Delete Project\n'${p.title}'`,
+              btn_onpress: () => mutate(
+                () => confirm(`Are you sure you want to delete your project '${p.title}'?`)
+                  && api("/api/projects?id=" + p.id, { method: "DELETE" }),
+                "deleting the project"),
+            }, pid + ".d"),
+          ], {}, pid)
+          return page
+        })
+      : [new Objs.Text("NothingYet", { text: "Nothing here yet!" }, "proj.no")]
 
-        loadProjs.inf = new Objs.BasePage("Stage", [
-          ...projlist,
-          new Objs.Button("NewProject", {
-            text: "New Project",
-            btn_onpress: async ()=>{
-              try {
-                const response2 = await fetch("/api/projects", {
-                  method: 'PUT',
-                  headers: { Authorization: `Bearer ${getTok()}` }
-                })
-                if (response2.status === 201) {
-                  loadProjs.inf = null // Re-fetch projects
-                } else {
-                  console.error(`HTTP error when creating a new project: ${response2.status}`)
-                  loadProjs.inf = new Objs.Error("creating a new project")
-                }
-                reloadScene()
-              } catch (error) {
-                console.error('Failed to create a new project:', error)
-                loadProjs.inf = new Objs.Error("creating a new project")
-                reloadScene()
-              }
-            },
-          }, "proj.new")
-        ], {
-          page_gap: 80,
-          default: true,
-          open: true,
-        }, "proj")
-      } catch (error) {
-        console.error('Failed to fetch projects:', error)
-        loadProjs.inf = new Objs.Error("loading projects")
-      }
-      reloadScene()
-    })()
+    return new Objs.BasePage("Stage", [
+      ...projlist,
+      new Objs.Button("NewProject", {
+        text: "New Project",
+        btn_onpress: () => mutate(() => api("/api/projects", { method: "PUT" }), "creating a new project"),
+      }, "proj.new"),
+    ], { page_gap: 80, default: true, open: true }, "proj")
   }
-  return loadProjs.inf
+)
+
+// Shared by delete/create: run a request, then refetch the list
+async function mutate(request, what) {
+  try {
+    const result = await request()
+    if (result === false) return // user cancelled the confirm()
+    loadProjs.reset()
+  } catch (e) {
+    console.error(`Failed ${what}:`, e)
+    loadProjs.reset() // or keep an Error object here if you want it shown
+  }
+  reloadScene()
 }
 
-function loadShop() {
-  if (!loadShop.inf) {
-    loadShop.inf = new Objs.Loading("user shop info")
-    ;(async () => {
-      try {
-        const response = await fetch(
-          "/api/me",
-          { headers: { Authorization: `Bearer ${getTok()}` } }
-        )
-        const data = await response.json()
+const loadShop = makeLoader("user shop info", getMe, data =>
+  new Objs.Page("DashboardPage", [
+    new Objs.Balance(data.balance, { zoom: true, scale: 1.35 }, "shop.bal"),
+    new Objs.Page("OrdersPage", [
+      new Objs.Text("Title", { text: "Your orders", text_size: 25, text_style: ["Bold"] }, "shop.ordr.t"),
+      new Objs.Text("NothingYet", { text: "Nothing here yet!" }, "shop.ordr.no"),
+    ], { scale: 0.95 }),
+  ], { page_gap: 40, default: true, open: true, rot: 10 }, "shop.dash")
+)
 
-        var orders = new Objs.Text("NothingYet", {
-          text: "Nothing here yet!",
-        }, "shop.ordr.no")
-
-        loadShop.inf = new Objs.Page("DashboardPage", [
-          new Objs.Balance(data.balance, {
-            zoom: true,
-            scale: 1.35,
-          }, "shop.bal"),
-          new Objs.Page("OrdersPage", [
-            new Objs.Text("Title", {
-              text: "Your orders",
-              text_size: 25,
-              text_style: ["Bold"],
-            }, "shop.ordr.t"),
-            orders,
-          ], {
-            scale: 0.95,
-          }),
-        ], {
-          page_gap: 40,
-          default: true,
-          open: true,
-          rot: 10,
-        }, "shop.dash")
-      } catch (error) {
-        console.error('Failed to fetch user shop info:', error)
-        loadShop.inf = new Objs.Error("loading user shop info")
-      }
-      reloadScene()
-    })()
-  }
-  return loadShop.inf
-}
-
-function loadUserInfo() {
-  if (!loadUserInfo.inf) {
-    loadUserInfo.inf = new Objs.Loading("user info")
-    ;(async () => {
-      try {
-        const response = await fetch(
-          "/api/me",
-          { headers: { Authorization: `Bearer ${getTok()}` } }
-        )
-        const data = await response.json()
-        loadUserInfo.inf = new Objs.Page("UserInfo", [
-          new Objs.Banner("Username", {
-            text: data.github_username,
-            text_size: 30,
-            text_style: ["Bold", "Small Caps"],
-            background_col: "#DC8ADD",
-            x: -24, y: 10, rot: -2,
-          }, "user.n"),
-          new Objs.Text("IDs", {
-            text: `Slack ID: ${data.slack_id}\nHackatime ID: ${data.hackatime_id}`,
-            text_size: 8,
-            x: 120, y: 10, rot: 4,
-          }, "user.i"),
-          new Objs.Text("Emails", {
-            text: "Emails:\n"+data.emails.join('\n'),
-          }, "user.em"),
-        ], {
-          open: true,
-          page_gap: 10,
-          page_direction: "Column"
-        }, "user")
-      } catch (error) {
-        console.error('Failed to fetch user info:', error)
-        loadUserInfo.inf = new Objs.Error("loading user info")
-      }
-      reloadScene()
-    })()
-  }
-  return loadUserInfo.inf
-}
+const loadUserInfo = makeLoader("user info", getMe, data =>
+  new Objs.Page("UserInfo", [
+    new Objs.Banner("Username", {
+      text: data.github_username, text_size: 30,
+      text_style: ["Bold", "Small Caps"], background_col: "#DC8ADD",
+      x: -24, y: 10, rot: -2,
+    }, "user.n"),
+    new Objs.Text("IDs", {
+      text: `Slack ID: ${data.slack_id}\nHackatime ID: ${data.hackatime_id}`,
+      text_size: 8, x: 120, y: 10, rot: 4,
+    }, "user.i"),
+    new Objs.Text("Emails", { text: "Emails:\n" + data.emails.join("\n") }, "user.em"),
+  ], { open: true, page_gap: 10, page_direction: "Column" }, "user")
+)
 
 var extra;
 if (loggedIn()) {
@@ -336,7 +247,7 @@ if (loggedIn()) {
   }
 }
 
-SCREENS = {
+const SCREENS = {
   home: [null, [ // Already in the html
     new Objs.BasePage("Stage", [
       new Objs.Page("TitlePage", [

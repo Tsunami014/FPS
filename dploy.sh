@@ -14,6 +14,9 @@ source ".venv/bin/activate"
 echo "Installing dependencies..."
 pip install requests flask flask-limiter Pillow gunicorn
 
+echo "Building..."
+python3 build.py
+
 echo "Starting app on $URL"
 exec gunicorn --bind "$URL" --workers 3 \
     --access-logfile - --error-logfile - \

@@ -241,6 +241,7 @@ details[open] > summary::before { content: "● "; }
 .obj_load::before { content: "… "; }
 .obj_error::before { content: "! "; }
 .obj_btn::before { content: "▢ "; }
+.obj_dangerbtn::before { content: "⚠ "; }
 .obj_link::before { content: "↪ "; }
 .obj_balnc::before { content: "$ "; }
 .obj_shopit::before { content: "⚱ "; }
